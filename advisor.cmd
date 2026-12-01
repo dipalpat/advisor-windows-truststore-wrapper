@@ -2,6 +2,7 @@
 setlocal
 rem Wrapper for the advisor CLI: adds -Djavax.net.ssl.* from the JDK truststore.
 rem Truststore order: %JAVA_HOME%\lib\security\jssecacerts, then ...\cacerts, else none.
+rem The truststore password is NOT passed unless ADVISOR_TRUSTSTORE_PASSWORD is set.
 
 rem ---- 1. Find the real advisor CLI
 set "REAL=%ADVISOR_REAL%"
@@ -22,7 +23,12 @@ if not defined TS if exist "%JH%\lib\security\cacerts" set "TS=%JH%\lib\security
 if not defined TS goto :nostore
 
 if defined ADVISOR_WRAPPER_DEBUG >&2 echo advisor wrapper: using truststore %TS%
-"%REAL%" "-Djavax.net.ssl.trustStore=%TS%" "-Djavax.net.ssl.trustStorePassword=changeit" %*
+if defined ADVISOR_TRUSTSTORE_PASSWORD goto :withpw
+"%REAL%" "-Djavax.net.ssl.trustStore=%TS%" %*
+exit /b %ERRORLEVEL%
+
+:withpw
+"%REAL%" "-Djavax.net.ssl.trustStore=%TS%" "-Djavax.net.ssl.trustStorePassword=%ADVISOR_TRUSTSTORE_PASSWORD%" %*
 exit /b %ERRORLEVEL%
 
 :noadvisor

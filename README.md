@@ -42,7 +42,11 @@ That's it. Use `advisor` exactly as before.
 
 - A JDK must be installed. The wrapper uses `JAVA_HOME` if it is set, otherwise the `java` found on your `PATH`.
 - **Please make sure `JAVA_HOME` points to your JDK folder**, for example `C:\Program Files\Java\jdk-17`. Check it with `echo %JAVA_HOME%`.
-- The truststore password is assumed to be the Java default, `changeit`. If your `jssecacerts` uses a different password, edit the `trustStorePassword` value in `advisor.cmd`.
+- **Truststore password (optional):** by default the wrapper does **not** pass `-Djavax.net.ssl.trustStorePassword`; Java can read the truststore without it. If your setup needs it, set the `ADVISOR_TRUSTSTORE_PASSWORD` environment variable and the wrapper will pass it. For the Java default password:
+  ```
+  setx ADVISOR_TRUSTSTORE_PASSWORD changeit
+  ```
+  (open a new terminal afterwards; use your own password if `jssecacerts` has a different one.)
 
 ## Troubleshooting
 
@@ -60,5 +64,7 @@ After upgrading the advisor CLI, repeat step 2, because the installer recreates 
 `advisor.cmd` locates the real CLI (`ADVISOR_REAL`, then `advisor-real.exe` next to the wrapper, then `advisor.exe` on `PATH`), picks the truststore, and runs:
 
 ```
-advisor-real.exe -Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=changeit <your arguments>
+advisor-real.exe -Djavax.net.ssl.trustStore=<file> <your arguments>
 ```
+
+If `ADVISOR_TRUSTSTORE_PASSWORD` is set, `-Djavax.net.ssl.trustStorePassword=<value>` is added as well.
